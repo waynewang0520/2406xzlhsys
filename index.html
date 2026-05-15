@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小组量化积分管理系统</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:"Microsoft YaHei","微软雅黑",sans-serif;
+    background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 30%,#ecfdf5 60%,#eff6ff 100%);
+    color:#1e293b;min-height:100vh;padding:16px;
+  }
+  .wrap{max-width:1320px;margin:0 auto}
+
+  /* 顶栏 */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;padding:14px 24px;
+    background:linear-gradient(135deg,#f97316,#ec4899,#8b5cf6);border-radius:16px;
+    margin-bottom:18px;box-shadow:0 4px 20px rgba(249,115,22,.25);
+  }
+  .topbar h1{font-size:22px;color:#fff;font-weight:800;letter-spacing:.5px;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+  .topbar-sub{font-size:12px;color:rgba(255,255,255,.85);margin-top:3px}
+  .topbar-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    padding:7px 16px;border-radius:10px;font-size:12.5px;font-weight:700;
+    cursor:pointer;border:none;transition:all .2s;
+    font-family:inherit;display:inline-flex;align-items:center;gap:5px;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+  }
+  .btn-primary{background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(99,102,241,.4)}
+  .btn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+  .btn-success:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,185,129,.4)}
+  .btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+  .btn-danger:hover{transform:translateY(-1px)}
+  .btn-warning{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+  .btn-warning:hover{transform:translateY(-1px)}
+  .btn-orange{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff}
+  .btn-orange:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(249,115,22,.4)}
+  .btn-white{background:#fff;color:#374151;border:1.5px solid #e5e7eb}
+  .btn-white:hover{background:#f9fafb;transform:translateY(-1px)}
+  .btn-sm{padding:6px 14px;font-size:12px}
+  .btn-xs{padding:3px 9px;font-size:11px;box-shadow:none}
+
+  /* 月度信息栏 */
+  .month-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(135deg,#fff7ed,#fef3c7);
+    border:2px solid #fde68a;border-radius:12px;
+    padding:10px 20px;margin-bottom:16px;
+    box-shadow:0 2px 8px rgba(251,191,36,.2);
+  }
+  .month-info{display:flex;align-items:center;gap:16px}
+  .month-badge{
+    background:linear-gradient(135deg,#f97316,#f59e0b);
+    color:#fff;padding:6px 16px;border-radius:8px;font-weight:800;font-size:14px;
+    box-shadow:0 2px 8px rgba(249,115,22,.3);
+  }
+  .month-stat{font-size:13px;color:#92400e;font-weight:600}
+  .month-stat span{color:#f97316;font-weight:800}
+  .month-actions{display:flex;gap:8px;align-items:center}
+
+  /* Tab导航 */
+  .tabs{display:flex;gap:4px;margin-bottom:18px;background:#fff;border-radius:12px;padding:5px;
+    overflow-x:auto;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1.5px solid #e5e7eb}
+  .tab{
+    flex:1;text-align:center;padding:10px 14px;border-radius:9px;cursor:pointer;
+    font-size:13px;font-weight:700;color:#6b7280;transition:all .2s;
+    border:none;background:none;font-family:inherit;white-space:nowrap;
+  }
+  .tab:hover{color:#374151;background:#f9fafb}
+  .tab.active{color:#fff;background:linear-gradient(135deg,#f97316,#ec4899);box-shadow:0 2px 8px rgba(249,115,22,.35)}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  /* 统计卡片 */
+  .stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+  .stat-card{
+    background:#fff;border-radius:14px;padding:16px;text-align:center;
+    box-shadow:0 2px 12px rgba(0,0,0,.07);border:1.5px solid #f3f4f6;
+    transition:transform .2s;
+  }
+  .stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+  .stat-val{font-size:28px;font-weight:800;line-height:1.2;background:linear-gradient(135deg,#f97316,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .stat-lbl{font-size:12px;color:#6b7280;margin-top:4px;font-weight:600}
+  .stat-sub{font-size:10.5px;color:#9ca3af;margin-top:2px}
+
+  /* 面板 */
+  .panel{background:#fff;border:1.5px solid #f3f4f6;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .panel-title{font-size:16px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:#1e293b}
+
+  /* 排行行 */
+  .rank-row{
+    display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:12px;
+    margin-bottom:8px;background:linear-gradient(135deg,#fffbeb,#fef9f0);
+    border:1.5px solid #fde68a;transition:all .2s;cursor:pointer;
+  }
+  .rank-row:hover{transform:translateX(4px);box-shadow:0 4px 16px rgba(249,115,22,.15);border-color:#fbbf24}
+  .rank-row.top1{background:linear-gradient(135deg,#fef9c3,#fef3c7);border-color:#f59e0b}
+  .rank-row.top2{background:linear-gradient(135deg,#f1f5f9,#e2e8f0);border-color:#94a3b8}
+  .rank-row.top3{background:linear-gradient(135deg,#fef3e2,#fde8cc);border-color:#f97316}
+  .rank-badge{
+    width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);
+  }
+  .r1{background:linear-gradient(135deg,#ffd700,#f59e0b);color:#7b5000}
+  .r2{background:linear-gradient(135deg,#e2e8f0,#94a3b8);color:#1e293b}
+  .r3{background:linear-gradient(135deg,#fed7aa,#f97316);color:#7c2d12}
+  .rx{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#3730a3}
+  .rank-info{flex:1;min-width:0}
+  .rn-name{font-weight:800;font-size:15px}
+  .rn-meta{font-size:11.5px;color:#6b7280;margin-top:3px}
+  .bar-wrap{width:120px;flex-shrink:0}
+  .bar-bg{height:10px;background:#f3f4f6;border-radius:5px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:5px;transition:width .6s ease}
+  .bar-num{font-size:18px;font-weight:800;text-align:right;margin-top:3px}
+
+  /* 个人积分榜 */
+  .person-rank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .person-card{
+    background:#fff;border-radius:12px;padding:12px 14px;border:1.5px solid #e5e7eb;
+    display:flex;align-items:center;gap:10px;transition:all .2s;
+    box-shadow:0 1px 6px rgba(0,0,0,.05);
+  }
+  .person-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.1)}
+  .pc-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+  .pc-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:#fff}
+  .pc-info{flex:1;min-width:0}
+  .pc-name{font-size:13px;font-weight:700;color:#1e293b}
+  .pc-group{font-size:10.5px;color:#6b7280}
+  .pc-score{font-size:18px;font-weight:800;text-align:right;flex-shrink:0}
+
+  /* 算法说明 */
+  .algo-note{
+    background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:2px solid #6ee7b7;
+    border-radius:12px;padding:12px 16px;font-size:12.5px;color:#065f46;margin-top:12px;
+    line-height:1.7;
+  }
+  .algo-note strong{color:#047857}
+  .algo-note .excluded-tag{
+    display:inline-block;background:#f97316;color:#fff;font-size:10px;padding:1px 7px;
+    border-radius:4px;font-weight:700;margin-left:2px;
+  }
+
+  /* 操作面板 */
+  .ops-area{display:grid;grid-template-columns:1fr 360px;gap:18px}
+  .ops-left,.ops-right{background:#fff;border-radius:14px;padding:18px;border:1.5px solid #e5e7eb;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .form-label{font-size:12px;color:#374151;margin-bottom:5px;font-weight:700;display:block}
+  select,input[type=number],input[type=text],textarea{
+    width:100%;padding:9px 12px;border-radius:9px;border:1.5px solid #d1d5db;
+    background:#f9fafb;color:#1e293b;font-size:13px;
+    font-family:inherit;outline:none;transition:border-color .2s
+  }
+  select:focus,input:focus,textarea:focus{border-color:#f97316;background:#fff}
+  textarea{resize:vertical;min-height:48px}
+  .form-group{margin-bottom:14px}
+  .quick-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+  .qcat{
+    padding:9px 6px;border-radius:9px;text-align:center;font-size:11.5px;
+    cursor:pointer;border:1.5px dashed #d1d5db;
+    background:#f9fafb;transition:all .2s;font-family:inherit;color:#374151;font-weight:600;
+  }
+  .qcat:hover{border-style:solid;border-color:#f97316;color:#f97316;background:#fff7ed}
+  .qcat.selected-plus{border-style:solid;border-color:#10b981;color:#065f46;background:#ecfdf5}
+  .qcat.selected-minus{border-style:solid;border-color:#ef4444;color:#991b1b;background:#fef2f2}
+  .score-input-row{display:flex;gap:10px;align-items:end}
+  .score-input-row .form-group{flex:1}
+  .score-btns{display:flex;gap:6px;padding-bottom:14px}
+  .score-btns .btn{flex:1;justify-content:center}
+
+  /* 日志表格 */
+  .log-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .log-table th{
+    background:linear-gradient(135deg,#fff7ed,#fef3c7);color:#92400e;
+    padding:9px 12px;text-align:left;font-size:12px;font-weight:700;
+    border-bottom:2px solid #fde68a
+  }
+  .log-table td{
+    padding:8px 12px;border-bottom:1px solid #f3f4f6;vertical-align:middle;color:#374151
+  }
+  .log-table tr:hover td{background:#fffbeb}
+  .badge-plus{color:#059669;font-weight:700;font-size:14px}
+  .badge-minus{color:#dc2626;font-weight:700;font-size:14px}
+  .badge-team{font-size:11px;padding:2px 9px;border-radius:6px;background:#fef3c7;color:#92400e;font-weight:700}
+  .del-btn{background:none;border:none;color:#fca5a5;cursor:pointer;font-size:15px;padding:0 4px;transition:color .2s}
+  .del-btn:hover{color:#ef4444}
+
+  /* 成员列表 */
+  .mem-list{list-style:none}
+  .mem-item{
+    display:flex;align-items:center;gap:10px;padding:10px 13px;
+    border-radius:10px;margin-bottom:6px;background:#f9fafb;
+    border:1.5px solid #e5e7eb;transition:all .2s;
+  }
+  .mem-item:hover{border-color:#fbbf24;background:#fffbeb}
+  .mem-item.excluded-member{background:#fff7ed;border-color:#fde68a}
+  .mem-avatar{
+    width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0;color:#fff
+  }
+  .mem-name{font-weight:600;font-size:13px;color:#1e293b}
+  .mem-id{font-size:10px;color:#9ca3af}
+  .mem-role{font-size:10.5px;color:#f97316;font-weight:700;margin-left:auto}
+  .mem-score{
+    font-size:13px;font-weight:800;padding:3px 12px;border-radius:8px;
+    min-width:56px;text-align:center;
+  }
+  .score-positive{background:#dcfce7;color:#15803d}
+  .score-negative{background:#fee2e2;color:#dc2626}
+  .score-zero{background:#f3f4f6;color:#6b7280}
+  .mem-actions{display:flex;gap:5px}
+  .excluded-badge{font-size:9.5px;background:#f97316;color:#fff;padding:1px 6px;border-radius:4px;font-weight:700}
+
+  /* 图表区 */
+  .chart-box{position:relative;height:240px;margin-top:14px}
+
+  /* Toast提示 */
+  .toast{
+    position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);
+    padding:11px 24px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:999;
+    transition:transform .3s ease;pointer-events:none;
+    box-shadow:0 4px 20px rgba(0,0,0,.2);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+  .toast-error{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+  .toast-info{background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff}
+  .toast-warning{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+
+  /* 空状态 */
+  .empty-state{text-align:center;padding:40px 20px;color:#9ca3af;font-size:14px}
+  .empty-state div{font-size:44px;margin-bottom:12px}
+
+  /* 月结历史 */
+  .history-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .history-chip{
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px solid #93c5fd;
+    border-radius:8px;padding:5px 14px;font-size:12px;font-weight:600;color:#1d4ed8;cursor:pointer;
+    transition:all .2s;
+  }
+  .history-chip:hover{background:linear-gradient(135deg,#dbeafe,#bfdbfe);transform:translateY(-1px)}
+  .history-chip.active{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border-color:transparent}
+
+  /* 分隔 */
+  .divider{height:1.5px;background:linear-gradient(90deg,transparent,#fde68a,transparent);margin:16px 0}
+
+  @media(max-width:960px){
+    .stats-row{grid-template-columns:repeat(3,1fr)}
+    .ops-area{grid-template-columns:1fr}
+    .topbar{flex-direction:column;gap:10px;text-align:center}
+    .person-rank-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  }
+  @media(max-width:600px){
+    .stats-row{grid-template-columns:repeat(2,1fr)}
+    .month-bar{flex-direction:column;gap:10px;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div>
+      <h1>🏆 小组量化积分管理系统</h1>
+      <div class="topbar-sub">初始积分 10分/月 · 月结周期 · 人均分公平算法</div>
+    </div>
+    <div class="topbar-btns">
+      <button class="btn btn-white btn-sm" onclick="exportData()">📤 导出数据</button>
+      <button class="btn btn-white btn-sm" onclick="importDataPrompt()">📥 导入数据</button>
+      <button class="btn btn-success btn-sm" onclick="showAllAddScore()">🎉 全班加分</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmReset()">🔄 重置全部</button>
+    </div>
+  </div>
+
+  <!-- 月度信息栏 -->
+  <div class="month-bar">
+    <div class="month-info">
+      <div class="month-badge" id="curMonthBadge">2026年5月</div>
+      <div class="month-stat">本月已运行 <span id="runDays">-</span> 天</div>
+      <div class="month-stat">初始积分 <span>10分/人</span></div>
+      <div class="month-stat">本月操作 <span id="monthOpsCnt">0</span> 次</div>
+    </div>
+    <div class="month-actions">
+      <button class="btn btn-warning btn-sm" onclick="showMonthHistory()">📅 历史月份</button>
+      <button class="btn btn-orange btn-sm" onclick="confirmMonthEnd()">📊 执行月结</button>
+    </div>
+  </div>
+
+  <!-- Tab导航 -->
+  <nav class="tabs" id="tabNav"></nav>
+
+  <!-- Tab 1: 排行看板 -->
+  <div class="tab-panel active" id="panel-rank">
+    <div class="stats-row" id="statsRow"></div>
+
+    <!-- 小组排行榜 -->
+    <div class="panel">
+      <div class="panel-title">🥇 小组人均分排行榜</div>
+      <div class="algo-note">
+        <strong>📐 公平算法说明：</strong>
+        本系统排名以<strong>有效人均分</strong>计算。特殊规则：各组若有指定保护成员在组内处于最低分，
+        则计算组均分时<strong>自动排除其成绩</strong>（不影响该成员个人积分记录）。
+        其他情况所有成员正常参与均分计算，确保5人组与6人组公平竞争。
+      </div>
+      <br>
+      <div id="rankList"></div>
+    </div>
+
+    <!-- 趋势图 -->
+    <div class="panel">
+      <div class="panel-title">📈 各组人均分趋势图</div>
+      <div class="chart-box"><canvas id="compareChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: 个人积分榜 -->
+  <div class="tab-panel" id="panel-person">
+    <div class="panel">
+      <div class="panel-title">👤 全班个人积分排行榜</div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+        <label style="font-size:13px;font-weight:700;color:#374151">筛选组别：</label>
+        <select id="personFilterGroup" style="width:160px" onchange="renderPersonRank()">
+          <option value="0">全班所有人</option>
+        </select>
+      </div>
+      <div class="person-rank-grid" id="personRankGrid"></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: 加减分操作 -->
+  <div class="tab-panel" id="panel-ops">
+    <div class="ops-area">
+      <div class="ops-left">
+        <div class="panel-title">✏️ 加减分操作台</div>
+
+        <div class="form-group">
+          <label class="form-label">选择组别</label>
+          <select id="selGroup" onchange="onGroupSel()"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">目标对象</label>
+          <select id="selTarget">
+            <option value="team">整组加分/扣分</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">快速选择项目（可选）</label>
+          <div class="quick-cats" id="quickCats"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">自定义原因</label>
+          <input type="text" id="inpReason" placeholder="描述加分或扣分原因...">
+        </div>
+
+        <div class="score-input-row">
+          <div class="form-group">
+            <label class="form-label">分数</label>
+            <input type="number" id="inpScore" value="1" min="1" max="99">
+          </div>
+          <div class="score-btns" style="flex-direction:column;justify-content:center">
+            <button class="btn btn-success btn-xs" style="width:62px" onclick="doAddScore()">✚ 加分</button>
+            <button class="btn btn-danger btn-xs" style="width:62px" onclick="doMinusScore()">✖ 扣分</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ops-right">
+        <div class="panel-title">👥 当前组成员 & 本月积分</div>
+        <ul class="mem-list" id="memberListOps"></ul>
+        <div style="margin-top:10px;font-size:11.5px;color:#9ca3af">
+          💡 点击成员右侧 +/- 按钮可直接快捷加减1分
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作日志 -->
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-title">📋 本月操作日志
+        <span style="margin-left:auto;font-size:12px;color:#9ca3af;font-weight:400" id="logCount"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="log-table">
+          <thead><tr><th>时间</th><th>组别</th><th>对象</th><th>原因</th><th>分值</th><th>操作人</th><th></th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="logEmpty" style="display:none">
+        <div>📝</div>暂无操作记录
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 4: 月结历史 -->
+  <div class="tab-panel" id="panel-history">
+    <div class="panel">
+      <div class="panel-title">📅 月结历史记录</div>
+      <div id="historyContent">
+        <div class="empty-state"><div>🗓️</div>暂无月结记录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 5: 成员明细 -->
+  <div class="tab-panel" id="panel-detail">
+    <div class="panel">
+      <div class="panel-title">📊 全班成员本月积分明细</div>
+      <div style="overflow-x:auto">
+        <table class="log-table">
+          <thead><tr><th>序号</th><th>姓名</th><th>所在组</th><th>职务</th><th>本月积分</th><th>操作</th></tr></thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 一键全班加分弹窗 -->
+<div id="allScoreModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:18px;padding:28px;width:420px;max-width:92vw;border:2px solid #fde68a;box-shadow:0 20px 60px rgba(0,0,0,.2)">
+    <h3 style="font-size:18px;color:#1e293b;margin-bottom:16px;font-weight:800">🎉 全班统一加分</h3>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:16px;line-height:1.6">
+      将为全班 <strong>46名学生</strong> 同时加减相同分数，适用于月度初始分调整、集体奖励等场景。
+    </p>
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="form-label">分数（正数为加分，负数为扣分）</label>
+      <input type="number" id="allScoreInput" value="1" min="-99" max="99">
+    </div>
+    <div class="form-group" style="margin-bottom:18px">
+      <label class="form-label">原因</label>
+      <input type="text" id="allScoreReason" placeholder="例如：月度集体奖励、全勤奖励...">
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-white btn-sm" onclick="closeAllAddScore()">取消</button>
+      <button class="btn btn-success btn-sm" onclick="doAllAddScore()">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast toast-info" id="toast"></div>
+<!-- 隐藏文件输入 -->
+<input type="file" id="fileImport" accept=".json" style="display:none" onchange="handleImport(event)">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ============================================================
+// 数据模型 - 内置分组表
+// ============================================================
+const GROUPS_DATA = [
+  { id:1, name:"第1组", leaderName:"李帅霆", leaderId:1,
+    members:[{id:1,name:"李帅霆",isLeader:true},{id:15,name:"贾淑涵"},
+             {id:17,name:"韩一嘉"},{id:34,name:"陶嘉瑞"},{id:38,name:"马子祥"},{id:41,name:"崔瑜欣"}],
+    color:"#ef4444", bgLight:"rgba(239,68,68,0.1)" },
+  { id:2, name:"第2组", leaderName:"刘兆龙", leaderId:2,
+    members:[{id:2,name:"刘兆龙",isLeader:true},{id:10,name:"王梓涵"},
+             {id:24,name:"张冉"},{id:31,name:"马晨露"},{id:43,name:"于晨昕"}],
+    color:"#f97316", bgLight:"rgba(249,115,22,0.1)" },
+  { id:3, name:"第3组", leaderName:"王梓辰", leaderId:3,
+    members:[{id:3,name:"王梓辰",isLeader:true},{id:22,name:"贺嘉琳"},
+             {id:29,name:"秦康博"},{id:30,name:"金桐雨泽"},{id:36,name:"张立泽"},{id:40,name:"察俪诺"}],
+    color:"#f59e0b", bgLight:"rgba(245,158,11,0.1)" },
+  { id:4, name:"第4组", leaderName:"丁鑫伟", leaderId:4,
+    members:[{id:4,name:"丁鑫伟",isLeader:true},{id:19,name:"房子航"},
+             {id:28,name:"王溢潼"},{id:33,name:"丛培萱"},{id:37,name:"王烁晴"},{id:39,name:"高铭泽"}],
+    color:"#10b981", bgLight:"rgba(16,185,129,0.1)" },
+  { id:5, name:"第5组", leaderName:"赵美嘉", leaderId:5,
+    members:[{id:5,name:"赵美嘉",isLeader:true},{id:11,name:"杨雨涵"},
+             {id:20,name:"刘子豪"},{id:21,name:"武煜博"},{id:25,name:"肖加睿"},{id:46,name:"于晓萌"}],
+    color:"#3b82f6", bgLight:"rgba(59,130,246,0.1)" },
+  { id:6, name:"第6组", leaderName:"杜昱璇", leaderId:6,
+    members:[{id:6,name:"杜昱璇",isLeader:true},{id:14,name:"赵恒锐"},
+             {id:16,name:"王昱颉"},{id:18,name:"张敬宇"},{id:23,name:"马明彰"},{id:45,name:"王紫伊"}],
+    color:"#8b5cf6", bgLight:"rgba(139,92,246,0.1)" },
+  { id:7, name:"第7组", leaderName:"杨景淞", leaderId:7,
+    members:[{id:7,name:"杨景淞",isLeader:true},{id:26,name:"王羽桐"},
+             {id:27,name:"李之简"},{id:32,name:"刘梓涵"},{id:42,name:"段承泽"}],
+    color:"#ec4899", bgLight:"rgba(236,72,153,0.1)" },
+  { id:8, name:"第8组", leaderName:"石楚瑶", leaderId:8,
+    members:[{id:8,name:"石楚瑶",isLeader:true},{id:9,name:"马琳越"},
+             {id:12,name:"王耀臻"},{id:13,name:"胡佳明"},{id:35,name:"陈俊涵"},{id:44,name:"李妍希"}],
+    color:"#06b6d4", bgLight:"rgba(6,182,212,0.1)" },
+];
+
+// 保护名单：若这些成员在各自组内分数最低，计算组均分时排除
+const PROTECTED_MEMBERS = [
+  { name:"于晨昕", groupId:2 },
+  { name:"于晓萌", groupId:5 },
+  { name:"王紫伊", groupId:6 },
+  { name:"李妍希", groupId:8 },
+];
+
+// 每月初始积分
+const MONTH_INIT_SCORE = 10;
+
+// 快捷分类
+const QUICK_CATS = [
+  { label:"课堂发言", score:2, type:"plus" },
+  { label:"作业优秀", score:2, type:"plus" },
+  { label:"小测满分", score:3, type:"plus" },
+  { label:"展示优秀", score:3, type:"plus" },
+  { label:"值日优秀", score:5, type:"plus" },
+  { label:"助人为乐", score:2, type:"plus" },
+  { label:"迟到", score:-1, type:"minus" },
+  { label:"缺交作业", score:-2, type:"minus" },
+  { label:"违纪", score:-3, type:"minus" },
+];
+
+// ============================================================
+// 全局状态
+// ============================================================
+const STORAGE_KEY = "group_score_system_v2";
+let state = loadState();
+
+function getNowMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+function defaultState() {
+  const mk = getNowMonthKey();
+  const s = {
+    currentMonth: mk,
+    monthStartDate: new Date().toLocaleDateString('zh-CN'),
+    groups: GROUPS_DATA.map(g => ({
+      ...g,
+      totalScore: 0,
+      perCapita: 0,
+      effectivePerCapita: 0,
+      weeklyScores: [],
+      members: g.members.map(m => ({ ...m, personalScore: MONTH_INIT_SCORE }))
+    })),
+    logs: [],
+    monthHistory: [],
+    operator: "管理员"
+  };
+  recalcAll(s);
+  return s;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    parsed.groups = GROUPS_DATA.map((tmpl, i) => {
+      const saved = (parsed.groups || [])[i] || {};
+      const g = JSON.parse(JSON.stringify(tmpl));
+      g.totalScore = saved.totalScore || 0;
+      g.weeklyScores = saved.weeklyScores || [];
+      if (saved.members) {
+        g.members = tmpl.members.map((m, mi) => ({
+          ...m,
+          personalScore: (saved.members[mi] !== undefined && saved.members[mi].personalScore !== undefined)
+            ? saved.members[mi].personalScore : MONTH_INIT_SCORE
+        }));
+      } else {
+        g.members = tmpl.members.map(m => ({ ...m, personalScore: MONTH_INIT_SCORE }));
+      }
+      return g;
+    });
+    if (!parsed.monthHistory) parsed.monthHistory = [];
+    if (!parsed.currentMonth) parsed.currentMonth = getNowMonthKey();
+    if (!parsed.monthStartDate) parsed.monthStartDate = new Date().toLocaleDateString('zh-CN');
+    recalcAll(parsed);
+    return parsed;
+  } catch(e) {
+    console.error("加载失败:", e);
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {
+    toast("存储空间不足！", "error");
+  }
+}
+
+// ============================================================
+// 核心计算引擎 - 智能公平均分算法
+// ============================================================
+function calcEffectivePerCapita(g) {
+  // 找出该组的保护成员
+  const protectedNames = PROTECTED_MEMBERS
+    .filter(p => p.groupId === g.id)
+    .map(p => p.name);
+
+  if (protectedNames.length === 0) {
+    // 无保护成员，正常均分
+    return g.members.length > 0 ? g.totalScore / g.members.length : 0;
+  }
+
+  // 找保护成员的当前分数
+  const protectedMember = g.members.find(m => protectedNames.includes(m.name));
+  if (!protectedMember) {
+    return g.members.length > 0 ? g.totalScore / g.members.length : 0;
+  }
+
+  // 判断该保护成员是否是组内最低分
+  const scores = g.members.map(m => m.personalScore);
+  const minScore = Math.min(...scores);
+
+  if (protectedMember.personalScore <= minScore && g.members.length > 1) {
+    // 该保护成员是最低分（或并列最低），排除其分数计算均分
+    const otherMembers = g.members.filter(m => m.name !== protectedMember.name);
+    const otherTotal = otherMembers.reduce((s, m) => s + m.personalScore, 0);
+    return otherMembers.length > 0 ? otherTotal / otherMembers.length : 0;
+  }
+
+  // 保护成员不是最低分，正常计算
+  return g.members.length > 0 ? g.totalScore / g.members.length : 0;
+}
+
+function recalcAll(s) {
+  s.groups.forEach(g => {
+    g.totalScore = g.members.reduce((sum, m) => sum + (m.personalScore || 0), 0);
+    g.perCapita = g.members.length > 0 ? g.totalScore / g.members.length : 0;
+    g.effectivePerCapita = calcEffectivePerCapita(g);
+  });
+}
+
+// ============================================================
+// 月结功能
+// ============================================================
+function confirmMonthEnd() {
+  if (!confirm(`确定要执行「${state.currentMonth}」月结吗？\n\n月结将：\n1. 保存本月所有数据\n2. 重置所有成员积分为${MONTH_INIT_SCORE}分\n3. 清空本月日志\n\n此操作不可撤销，建议先导出备份！`)) return;
+
+  // 保存本月快照
+  const snapshot = {
+    month: state.currentMonth,
+    date: new Date().toLocaleDateString('zh-CN'),
+    groups: state.groups.map(g => ({
+      id: g.id, name: g.name, leaderName: g.leaderName,
+      totalScore: g.totalScore,
+      perCapita: g.perCapita,
+      effectivePerCapita: g.effectivePerCapita,
+      memberCount: g.members.length,
+      members: g.members.map(m => ({ id: m.id, name: m.name, score: m.personalScore }))
+    })),
+    logCount: state.logs.length,
+    logs: [...state.logs]
+  };
+  state.monthHistory.unshift(snapshot);
+
+  // 重置为新月
+  const newMonth = getNowMonthKey();
+  state.currentMonth = newMonth;
+  state.monthStartDate = new Date().toLocaleDateString('zh-CN');
+  state.groups.forEach(g => {
+    g.members.forEach(m => { m.personalScore = MONTH_INIT_SCORE; });
+    g.weeklyScores = [];
+  });
+  state.logs = [];
+
+  recalcAll(state);
+  saveState();
+  renderAll();
+  toast(`${snapshot.month} 月结完成！新月已初始化为${MONTH_INIT_SCORE}分`, "success");
+}
+
+// ============================================================
+// 操作函数
+// ============================================================
+function addRecord(groupId, targetName, reason, delta) {
+  const now = new Date();
+  const ts = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const g = state.groups.find(x => x.id === groupId);
+  if (!g) return;
+
+  const record = { time: ts, group: g.name, groupId, target: targetName, reason, delta, operator: state.operator };
+
+  if (targetName.includes('整组')) {
+    g.members.forEach(m => { m.personalScore = (m.personalScore || 0) + delta; });
+  } else {
+    const member = g.members.find(m => m.name === targetName);
+    if (member) { member.personalScore = (member.personalScore || 0) + delta; }
+  }
+
+  state.logs.unshift(record);
+  recalcAll(state);
+  saveState();
+  renderAll();
+  toast(`${delta > 0 ? '+' : ''}${delta}分 → ${g.name} ${targetName}`, delta >= 0 ? "success" : "error");
+}
+
+function doAddScore() {
+  applyDelta(Math.abs(parseFloat(document.getElementById('inpScore').value) || 1));
+}
+function doMinusScore() {
+  applyDelta(-Math.abs(parseFloat(document.getElementById('inpScore').value) || 1));
+}
+
+function applyDelta(delta) {
+  const gid = parseInt(document.getElementById('selGroup').value);
+  const targetType = document.getElementById('selTarget').value;
+  const reason = document.getElementById('inpReason').value.trim() || (delta > 0 ? '手动加分' : '手动扣分');
+
+  let targetName = '';
+  const g = state.groups.find(x => x.id === gid);
+  if (!g) return;
+
+  if (targetType === 'team') {
+    targetName = `【${g.name}】整组`;
+  } else {
+    targetName = targetType;
+  }
+  addRecord(gid, targetName, reason, delta);
+}
+
+function quickAddScore(delta, reasonText) {
+  document.getElementById('inpScore').value = Math.abs(delta);
+  document.getElementById('inpReason').value = reasonText;
+  if (delta > 0) doAddScore();
+  else doMinusScore();
+}
+
+function onGroupSel() {
+  const gid = parseInt(document.getElementById('selGroup').value);
+  const g = state.groups.find(x => x.id === gid);
+  if (!g) return;
+  const sel = document.getElementById('selTarget');
+  sel.innerHTML = `<option value="team">整组加分/扣分</option>`;
+  g.members.forEach(m => {
+    sel.innerHTML += `<option value="${m.name}">${m.name} (${m.isLeader?'组长':'成员'}) #${m.id}</option>`;
+  });
+  renderMemberListOps(g);
+}
+
+function renderMemberListOps(g) {
+  const protectedNames = PROTECTED_MEMBERS.filter(p => p.groupId === g.id).map(p => p.name);
+  const minScore = Math.min(...g.members.map(m => m.personalScore));
+
+  document.getElementById('memberListOps').innerHTML = g.members.map((m, i) => {
+    const isProtected = protectedNames.includes(m.name);
+    const isExcluded = isProtected && m.personalScore <= minScore && g.members.length > 1;
+    const scoreClass = m.personalScore > MONTH_INIT_SCORE ? 'score-positive' : m.personalScore < MONTH_INIT_SCORE ? 'score-negative' : 'score-zero';
+    const avatarColors = ["#ef4444","#f97316","#f59e0b","#10b981","#3b82f6","#8b5cf6"];
+    return `<li class="mem-item ${isExcluded?'excluded-member':''}">
+      <div class="mem-avatar" style="background:${avatarColors[i%6]}">${m.name.charAt(0)}</div>
+      <span class="mem-name">${m.name}</span>
+      <span class="mem-id">#${m.id}</span>
+      ${isExcluded ? '<span class="excluded-badge">已排除</span>' : ''}
+      <span class="mem-role">${m.isLeader?'组长':''}</span>
+      <span class="mem-score ${scoreClass}">${m.personalScore}分</span>
+      <div class="mem-actions">
+        <button class="btn btn-success btn-xs" onclick="quickPersonScore(${g.id},'${m.name}',+1)">+1</button>
+        <button class="btn btn-danger btn-xs" onclick="quickPersonScore(${g.id},'${m.name}',-1)">-1</button>
+      </div>
+    </li>`;
+  }).join('');
+}
+
+function quickPersonScore(gid, name, delta) {
+  addRecord(gid, name, '快捷' + (delta > 0 ? '加1' : '扣1'), delta);
+}
+
+function deleteLog(idx) {
+  if (!confirm("确定撤销这条记录？相关积分将回退。")) return;
+  const log = state.logs[idx];
+  const g = state.groups.find(x => x.id === log.groupId);
+  if (g) {
+    if (log.target.includes('整组')) {
+      g.members.forEach(m => { m.personalScore = (m.personalScore || 0) - log.delta; });
+    } else {
+      const m = g.members.find(x => x.name === log.target);
+      if (m) m.personalScore = (m.personalScore || 0) - log.delta;
+    }
+  }
+  state.logs.splice(idx, 1);
+  recalcAll(state);
+  saveState();
+  renderAll();
+  toast("已撤销并回退积分", "info");
+}
+
+// ============================================================
+// 渲染函数
+// ============================================================
+let compareChart = null;
+
+function renderAll() {
+  renderTabs();
+  renderMonthBar();
+  renderStats();
+  renderRank();
+  renderPersonRank();
+  renderOpsPanel();
+  renderLogs();
+  renderDetailTable();
+  renderCompareChart();
+  renderHistory();
+}
+
+function renderTabs() {
+  const tabs = [
+    { id:"rank",    label:"小组排行榜", icon:"🏆" },
+    { id:"person",  label:"个人积分榜", icon:"👤" },
+    { id:"ops",     label:"加减分操作", icon:"✏️" },
+    { id:"history", label:"月结历史",   icon:"📅" },
+    { id:"detail",  label:"成员明细",   icon:"📊" },
+  ];
+  const activeTab = document.querySelector('.tab.active')?.dataset?.tab || 'rank';
+  document.getElementById('tabNav').innerHTML = tabs.map(t =>
+    `<button class="tab ${t.id===activeTab?'active':''}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.icon} ${t.label}</button>`
+  ).join('');
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabId}`));
+  if (tabId === 'rank') renderCompareChart();
+}
+
+function renderMonthBar() {
+  const [y, m] = state.currentMonth.split('-');
+  document.getElementById('curMonthBadge').textContent = `${y}年${parseInt(m)}月`;
+
+  const startParts = state.monthStartDate.split('/');
+  let days = 0;
+  if (startParts.length >= 2) {
+    const startD = new Date(`${startParts[0]}/${startParts[1]}/${startParts[2] || new Date().getFullYear()}`);
+    if (!isNaN(startD)) days = Math.max(0, Math.floor((Date.now() - startD) / 86400000));
+  }
+  document.getElementById('runDays').textContent = days;
+  document.getElementById('monthOpsCnt').textContent = state.logs.length;
+}
+
+function renderStats() {
+  const gs = state.groups;
+  const totalPoints = gs.reduce((s,g) => s + g.totalScore, 0);
+  const avgEff = gs.length > 0 ? gs.reduce((s,g) => s + g.effectivePerCapita, 0) / gs.length : 0;
+  const sorted = [...gs].sort((a,b) => b.effectivePerCapita - a.effectivePerCapita);
+  const topG = sorted[0], bottomG = sorted[sorted.length-1];
+  const maxGap = topG && bottomG ? (topG.effectivePerCapita - bottomG.effectivePerCapita).toFixed(1) : 0;
+
+  const allPersons = gs.flatMap(g => g.members);
+  const topPerson = [...allPersons].sort((a,b) => b.personalScore - a.personalScore)[0];
+
+  const stats = [
+    { v: totalPoints.toLocaleString(), l: "全班总积分", sub: `${gs.reduce((s,g)=>s+g.members.length,0)}名学生` },
+    { v: avgEff.toFixed(1), l: "班级有效人均", sub: "8组有效均分的均值" },
+    { v: topG ? topG.effectivePerCapita.toFixed(1) : "0", l: "最高组均分", sub: `${topG?topG.name:''} ${topG?topG.leaderName:''}` },
+    { v: bottomG ? bottomG.effectivePerCapita.toFixed(1) : "0", l: "最低组均分", sub: `${bottomG?bottomG.name:''}` },
+    { v: topPerson ? topPerson.personalScore : MONTH_INIT_SCORE, l: "个人最高分", sub: topPerson ? `${topPerson.name}` : '' },
+  ];
+
+  document.getElementById('statsRow').innerHTML = stats.map(s =>
+    `<div class="stat-card"><div class="stat-val">${s.v}</div><div class="stat-lbl">${s.l}</div><div class="stat-sub">${s.sub}</div></div>`
+  ).join('');
+}
+
+function renderRank() {
+  const sorted = [...state.groups].sort((a,b) => b.effectivePerCapita - a.effectivePerCapita);
+  const maxPC = sorted.length > 0 ? (sorted[0].effectivePerCapita || 1) : 1;
+  const effMax = maxPC > 0 ? maxPC : 1;
+
+  document.getElementById('rankList').innerHTML = sorted.map((g, idx) => {
+    const rc = idx === 0 ? 'r1' : idx === 1 ? 'r2' : idx === 2 ? 'r3' : 'rx';
+    const rowCls = idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : '';
+    const pct = Math.min(Math.round(g.effectivePerCapita / effMax * 100), 100);
+    const badge = idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
+
+    // 检查是否有排除的保护成员
+    const protectedNames = PROTECTED_MEMBERS.filter(p=>p.groupId===g.id).map(p=>p.name);
+    const minScore = g.members.length ? Math.min(...g.members.map(m=>m.personalScore)) : 0;
+    const excludedMember = g.members.find(m => protectedNames.includes(m.name) && m.personalScore <= minScore && g.members.length > 1);
+    const excludedTag = excludedMember ? `<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 7px;border-radius:4px;margin-left:6px;font-weight:700">已排除最低分</span>` : '';
+
+    return `
+    <div class="rank-row ${rowCls}" onclick="switchTab('ops');document.getElementById('selGroup').value=${g.id};onGroupSel()">
+      <div class="rank-badge ${rc}">${badge}</div>
+      <div class="rank-info">
+        <div class="rn-name" style="color:${g.color}">${g.name} <span style="font-size:12px;color:#6b7280;font-weight:500">${g.leaderName} 组长</span>${excludedTag}</div>
+        <div class="rn-meta">${g.members.length}人 · 总分${g.totalScore} · 有效均分<strong style="color:${g.color}">${g.effectivePerCapita.toFixed(1)}</strong>${Math.abs(g.perCapita - g.effectivePerCapita) > 0.05 ? ` (原均分${g.perCapita.toFixed(1)})` : ''}</div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${g.color}"></div></div>
+        <div class="bar-num" style="color:${g.color}">${g.effectivePerCapita.toFixed(1)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPersonRank() {
+  // 填充筛选下拉
+  const filterSel = document.getElementById('personFilterGroup');
+  if (filterSel.options.length <= 1) {
+    state.groups.forEach(g => {
+      filterSel.innerHTML += `<option value="${g.id}">${g.name}(${g.leaderName})</option>`;
+    });
+  }
+  const filterGid = parseInt(filterSel.value) || 0;
+
+  let allPersons = [];
+  state.groups.forEach(g => {
+    if (filterGid === 0 || g.id === filterGid) {
+      g.members.forEach(m => allPersons.push({ ...m, groupName: g.name, groupColor: g.color, groupId: g.id }));
+    }
+  });
+  allPersons.sort((a,b) => b.personalScore - a.personalScore);
+
+  const avatarColors = ["#ef4444","#f97316","#f59e0b","#10b981","#3b82f6","#8b5cf6","#ec4899","#06b6d4"];
+
+  document.getElementById('personRankGrid').innerHTML = allPersons.map((p, idx) => {
+    const rankClass = idx===0?'r1':idx===1?'r2':idx===2?'r3':'rx';
+    const rankBadge = idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
+    const scoreColor = p.personalScore > MONTH_INIT_SCORE ? '#15803d' : p.personalScore < MONTH_INIT_SCORE ? '#dc2626' : '#6b7280';
+    const gIdx = state.groups.findIndex(g=>g.id===p.groupId);
+    return `<div class="person-card">
+      <div class="pc-rank rank-badge ${rankClass}" style="width:26px;height:26px;font-size:11px">${rankBadge}</div>
+      <div class="pc-avatar" style="background:${avatarColors[gIdx%8]}">${p.name.charAt(0)}</div>
+      <div class="pc-info">
+        <div class="pc-name">${p.name}${p.isLeader?'<span style="font-size:9px;color:#f97316;margin-left:3px">组长</span>':''}</div>
+        <div class="pc-group" style="color:${p.groupColor}">${p.groupName}</div>
+      </div>
+      <div class="pc-score" style="color:${scoreColor}">${p.personalScore}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderOpsPanel() {
+  const sg = document.getElementById('selGroup');
+  if (sg.options.length === 0) {
+    sg.innerHTML = state.groups.map(g =>
+      `<option value="${g.id}">${g.name} (${g.leaderName}) - ${g.members.length}人</option>`
+    ).join('');
+  }
+
+  const qcEl = document.getElementById('quickCats');
+  if (!qcEl.children.length) {
+    qcEl.innerHTML = QUICK_CATS.map(c =>
+      `<button class="qcat" data-type="${c.type}" onclick="selectQuickCat(this,${c.score},'${c.label}')">${c.label} ${c.score>0?'+':''}${c.score}</button>`
+    ).join('');
+  }
+
+  const gid = parseInt(sg.value) || 1;
+  const g = state.groups.find(x => x.id === gid);
+  if (g) renderMemberListOps(g);
+}
+
+function selectQuickCat(el, score, label) {
+  document.querySelectorAll('.qcat').forEach(q => q.classList.remove('selected-plus','selected-minus'));
+  el.classList.add(score > 0 ? 'selected-plus' : 'selected-minus');
+  document.getElementById('inpScore').value = Math.abs(score);
+  document.getElementById('inpReason').value = label;
+}
+
+function renderLogs() {
+  const tbody = document.getElementById('logBody');
+  const empty = document.getElementById('logEmpty');
+  document.getElementById('logCount').textContent = `共${state.logs.length}条`;
+  if (state.logs.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = state.logs.slice(0, 100).map((log, i) =>
+    `<tr>
+      <td style="white-space:nowrap">${log.time}</td>
+      <td><span class="badge-team">${log.group}</span></td>
+      <td>${log.target.includes('整组')?'<strong>整组</strong>':log.target}</td>
+      <td>${log.reason}</td>
+      <td class="${log.delta>=0?'badge-plus':'badge-minus'}">${log.delta>0?'+':''}${log.delta}</td>
+      <td style="color:#9ca3af;font-size:11.5px">${log.operator||'-'}</td>
+      <td><button class="del-btn" onclick="deleteLog(${i})" title="撤销此条">✕</button></td>
+    </tr>`
+  ).join('');
+}
+
+function renderDetailTable() {
+  const rows = [];
+  state.groups.forEach(g => {
+    g.members.forEach(m => rows.push({ ...m, groupName:g.name, groupColor:g.color, groupId:g.id }));
+  });
+
+  document.getElementById('detailBody').innerHTML = rows.map(r => {
+    const scoreColor = r.personalScore > MONTH_INIT_SCORE ? '#15803d' : r.personalScore < MONTH_INIT_SCORE ? '#dc2626' : '#6b7280';
+    const gIdx = state.groups.findIndex(g=>g.id===r.groupId);
+    return `<tr>
+      <td style="color:#9ca3af">#${r.id}</td>
+      <td><strong>${r.name}</strong></td>
+      <td><span style="color:${r.groupColor};font-weight:700">${r.groupName}</span></td>
+      <td>${r.isLeader?'<span style="color:#f97316;font-weight:700">组长</span>':'成员'}</td>
+      <td style="font-weight:800;color:${scoreColor};font-size:15px">${r.personalScore}</td>
+      <td><button class="btn btn-primary btn-xs" onclick="jumpToOps(${r.groupId},'${r.name}')">加减分</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function jumpToOps(groupId, name) {
+  switchTab('ops');
+  document.getElementById('selGroup').value = groupId;
+  onGroupSel();
+  setTimeout(() => { document.getElementById('selTarget').value = name; }, 60);
+}
+
+function renderHistory() {
+  const cont = document.getElementById('historyContent');
+  if (!state.monthHistory || state.monthHistory.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><div>🗓️</div>暂无月结记录，执行月结后会保存在此</div>';
+    return;
+  }
+
+  cont.innerHTML = state.monthHistory.map((snap, si) => {
+    const sortedGroups = [...snap.groups].sort((a,b) => b.effectivePerCapita - a.effectivePerCapita);
+    return `
+    <div style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div style="background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;padding:5px 16px;border-radius:8px;font-weight:800;font-size:14px">${snap.month}</div>
+        <span style="font-size:12px;color:#6b7280">月结于 ${snap.date} · 共${snap.logCount||0}条操作</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">
+        ${sortedGroups.map((g, idx) => `
+          <div style="background:${idx===0?'linear-gradient(135deg,#fef9c3,#fef3c7)':idx===1?'linear-gradient(135deg,#f1f5f9,#e2e8f0)':idx===2?'linear-gradient(135deg,#fef3e2,#fde8cc)':'#f9fafb'};border-radius:10px;padding:10px 14px;border:1.5px solid ${idx<3?'#fbbf24':'#e5e7eb'}">
+            <div style="font-weight:800;font-size:13px">${idx===0?'🥇 ':idx===1?'🥈 ':idx===2?'🥉 ':''}${g.name}</div>
+            <div style="font-size:11.5px;color:#6b7280;margin-top:2px">总分${g.totalScore} · 均分${(g.effectivePerCapita||g.perCapita||0).toFixed(1)}</div>
+          </div>
+        `).join('')}
+      </div>
+      ${si < state.monthHistory.length-1 ? '<div class="divider"></div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderCompareChart() {
+  const ctx = document.getElementById('compareChart');
+  if (!ctx) return;
+  if (compareChart) { compareChart.destroy(); compareChart = null; }
+
+  const maxWeeks = Math.max(...state.groups.map(g => g.weeklyScores.length), 1);
+  const labels = Array.from({length: maxWeeks}, (_, i) => `W${i+1}`);
+  if (maxWeeks === 1 && state.groups.every(g => g.weeklyScores.length === 0)) {
+    // 无历史数据时显示当前均分
+    const currentData = state.groups.map(g => g.effectivePerCapita);
+    compareChart = new Chart(ctx, {
+      type:'bar',
+      data:{
+        labels: state.groups.map(g=>g.name),
+        datasets:[{
+          label:'本月有效人均分',
+          data: currentData,
+          backgroundColor: state.groups.map(g=>g.bgLight.replace('0.1','0.7')),
+          borderColor: state.groups.map(g=>g.color),
+          borderWidth: 2,
+          borderRadius: 6,
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{ labels:{ color:'#374151', font:{size:12} } },
+          tooltip:{ callbacks:{ label: c => `有效人均分: ${c.raw.toFixed(1)}` } }
+        },
+        scales:{
+          x:{ grid:{color:'rgba(0,0,0,.04)'}, ticks:{color:'#6b7280',font:{size:12}} },
+          y:{ grid:{color:'rgba(0,0,0,.04)'}, ticks:{color:'#6b7280',font:{size:12}}, beginAtZero:true }
+        }
+      }
+    });
+    return;
+  }
+
+  compareChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels,
+      datasets: state.groups.map(g => ({
+        label:`${g.name}`,
+        data: g.weeklyScores.map(ws => ws / (g.members.length - (PROTECTED_MEMBERS.some(p=>p.groupId===g.id)?1:0) || g.members.length)),
+        borderColor: g.color,
+        backgroundColor: g.bgLight,
+        borderWidth: 2.5,
+        fill: false,
+        tension: 0.4,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+      }))
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{ position:'top', labels:{color:'#374151',font:{size:11},boxWidth:14,padding:14} },
+        tooltip:{ backgroundColor:'rgba(255,255,255,.97)', titleColor:'#1e293b', bodyColor:'#374151',
+          borderColor:'#e5e7eb', borderWidth:1,
+          callbacks:{ label: c => `${c.dataset.label}: ${c.raw.toFixed(1)}` }
+        }
+      },
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,.04)'}, ticks:{color:'#6b7280',font:{size:11}}},
+        y:{grid:{color:'rgba(0,0,0,.04)'}, ticks:{color:'#6b7280',font:{size:11}}, beginAtZero:true}
+      }
+    }
+  });
+}
+
+// ============================================================
+// 月结历史弹窗
+// ============================================================
+function showMonthHistory() {
+  switchTab('history');
+}
+
+// ============================================================
+// 工具函数
+// ============================================================
+function toast(msg, type='info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast toast-${type} show`;
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `积分备份_${state.currentMonth}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('数据已导出', 'success');
+}
+
+function importDataPrompt() {
+  document.getElementById('fileImport').click();
+}
+function handleImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (imported.groups && imported.logs !== undefined) {
+        if (confirm(`将导入包含 ${imported.groups.length}组、${(imported.logs||[]).length}条记录的数据。当前数据将被覆盖。确认？`)) {
+          state = imported;
+          recalcAll(state);
+          saveState();
+          renderAll();
+          toast('数据导入成功！', 'success');
+        }
+      } else {
+        throw new Error('格式不匹配');
+      }
+    } catch(err) {
+      toast('导入失败：文件格式无效', 'error');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function confirmReset() {
+  if (!confirm('确定要重置所有积分数据和操作记录吗？此操作不可恢复！建议先导出备份。')) return;
+  if (!confirm('再次确认：真的要全部重置吗？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  saveState();
+  renderAll();
+  toast('已全部重置', 'info');
+}
+
+// ============================================================
+// 一键全班加分
+// ============================================================
+function showAllAddScore() {
+  document.getElementById('allScoreModal').style.display = 'flex';
+  document.getElementById('allScoreInput').value = '1';
+  document.getElementById('allScoreReason').value = '';
+}
+function closeAllAddScore() {
+  document.getElementById('allScoreModal').style.display = 'none';
+}
+function doAllAddScore() {
+  const delta = parseInt(document.getElementById('allScoreInput').value) || 0;
+  if (delta === 0) { toast('请输入有效分数', 'warning'); return; }
+  const reason = document.getElementById('allScoreReason').value.trim() || (delta > 0 ? '全班统一加分' : '全班统一扣分');
+  const now = new Date();
+  const ts = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  state.groups.forEach(g => {
+    g.members.forEach(m => { m.personalScore = (m.personalScore || 0) + delta; });
+    state.logs.unshift({ time: ts, group: g.name, groupId: g.id,
+      target: `【${g.name}】整组`, reason, delta, operator: state.operator });
+  });
+  recalcAll(state);
+  saveState();
+  renderAll();
+  closeAllAddScore();
+  toast(`全班46人 ${delta>0?'+':''}${delta}分 已生效！`, delta > 0 ? "success" : "error");
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+renderAll();
+</script>
+</body>
+</html>
